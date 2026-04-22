@@ -155,9 +155,9 @@ Non, elles sont nécessaires mais pas suffisantes. En complément :
 
 ---
 
-## 3. Débrief — 3 Insights pour le Comité Technique Zalando
+## 3. Débrief 
 
-### Insight 1 — ML Classique vs Deep Learning
+###  ML Classique vs Deep Learning
 
 **Observation** : Le Random Forest atteint 87.4% d'accuracy (12.6% d'erreur), contre 91.4% pour le CNN (8.6% d'erreur). Gain de +4 points, mais l'objectif de 5% n'est atteint par aucun modèle sur les images 28×28 px.
 
@@ -167,7 +167,7 @@ Non, elles sont nécessaires mais pas suffisantes. En complément :
 
 ---
 
-### Insight 2 — Dense (MLP) vs CNN
+###  Dense (MLP) vs CNN
 
 **Observation** : Le réseau Dense atteint 88.2%, le CNN 91.4% (+3.2 points). Le Dense présente aussi un overfitting légèrement supérieur (gap train/val = 5.9% vs 4.1% pour le CNN).
 
@@ -177,33 +177,10 @@ Non, elles sont nécessaires mais pas suffisantes. En complément :
 
 ---
 
-### Insight 3 — Fiabilité en production
+### Fiabilité en production
 
 **Observation** : Les catégories Chemise, Pull et T-shirt/top concentrent ~60% des erreurs du CNN. Le modèle fait des erreurs avec une confiance parfois élevée (70-90%) sur ces classes. À résolution 28×28, l'objectif des 5% d'erreur est hors de portée.
 
 **Explication** : À 28×28 px, un T-shirt et une Chemise sont visuellement quasi-indiscernables : la différence (présence de boutons, type de col) ne représente que quelques pixels. Il s'agit d'une limite physique de la résolution, pas d'un défaut du modèle. Un humain aurait aussi du mal sur ces images dégradées.
 
-**Recommandation** : 
-1. **Seuil de confiance** : déployer le CNN avec un seuil à 85% — les prédictions en dessous sont envoyées en validation humaine (~15% des articles, priorité aux paires Chemise/T-shirt/Pull)
-2. **Migration vers haute résolution** : fine-tuning d'un ResNet50 sur des images 224×224 permettrait d'atteindre <5% d'erreur
-3. **Déploiement en 2 temps** : Phase 1 (maintenant) = CNN 28×28 avec validation humaine sur les cas incertains, réduisant le taux d'erreur de 12% → 3-4% effectif. Phase 2 = ResNet haute résolution pour déploiement full-automatique.
 
----
-
-## 4. Paramètres des modèles
-
-| Couche | Paramètres |
-|--------|-----------|
-| Dense(128, relu) | 784×128+128 = **100 480** |
-| Dense(64, relu) | 128×64+64 = **8 256** |
-| Dense(10, softmax) | 64×10+10 = **650** |
-| **Total MLP** | **109 386** |
-| Conv2D(32, 3×3) | 1×3×3×32+32 = **320** |
-| Conv2D(64, 3×3) | 32×3×3×64+64 = **18 496** |
-| Dense(64, relu) | 1600×64+64 = **102 464** |
-| Dense(10, softmax) | 64×10+10 = **650** |
-| **Total CNN** | **121 930** |
-
----
-
-*Fashion-MNIST source : Han Xiao, Kashif Rasul, Roland Vollgraf — Zalando Research (2017)*
