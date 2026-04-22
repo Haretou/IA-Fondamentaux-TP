@@ -1,0 +1,34 @@
+    Etape 1 :
+Le dataset contient 150 échantillons répartis en 3 classes de 50 observations chacune (setosa, versicolor, virginica). 
+Il est  équilibré, ce qui simplifie l'évaluation et le rend fiable.
+Non, aucune valeur manquante n'a été détectée (0 null sur l'ensemble du dataset).
+
+
+    Etape 2 :
+Une baseline sert de plancher de référence.
+Elle permet de vérifier si le problème est simple ou complexe, et de s'assurer qu'un modèle sophistiqué apporte une réelle plus-value sur son coût de calcul et sa perte d'interprétabilité. 
+La baseline est déjà très performant le modèle complexe n'est pas nécessaire 
+
+    Etape 3 : 
+Non, sur ce split spécifique
+le Decision Tree surpasse le Random Forest de 3.4 points d'accuracy.
+Ce résultat contre-intuitif s'explique par la petite taille du set de test et la simplicité du dataset Iris où un arbre peu profond suffit.
+En validation croisée, les deux modèles convergent vers ~95 %.
+Oui. 
+Versicolor et virginica sont plus difficiles à distinguer car leurs distributions se chevauchent légèrement sur plusieurs caractéristiques
+À l'inverse, setosa est linéairement séparable des deux autres, et n'est jamais mal classifiée.
+L'accuracy mesure la proportion globale de prédictions correctes
+Le F1-score est la moyenne harmonique de la précision et du rappel, et pénalise les erreurs sur les classes minoritaires
+Sur un dataset équilibré comme Iris, l'accuracy suffit
+Le F1-score est à privilégier lorsque les classes sont déséquilibrées
+
+    Etape 4 :
+L'overfitting s'observe à partir de max_depth = 5 : le score d'entraînement atteint 100 % tandis que le score de test chute à 90 % et s'y stabilise, créant un écart croissant entre les deux courbes.
+n_estimators = 25 offre le meilleur compromis : l'accuracy en validation croisée se stabilise à 95.0 % dès ce seuil, sans gain supplémentaire à 100, 200 ou 500 arbres, pour un coût de calcul bien inférieur.
+La validation croisée (5-fold) réduit la variance de l'évaluation en testant le modèle sur 5 sous-ensembles différents successivement. Elle donne une estimation beaucoup plus robuste et fiable de la capacité de généralisation réelle, là où un seul split peut être trompeur selon les données qui tombent dans le set de test.
+
+    Etape 5 :  
+petal_width est la variable la plus déterminante, suivie de très près par petal_length. C'est parfaitement cohérent avec l'observation visuelle du pairplot à l'étape 1, où ces deux variables offraient la meilleure séparabilité entre les classes.
+Le MDI (Mean Decrease in Impurity) de sklearn calcule la réduction moyenne d'impureté apportée par une variable sur l'ensemble des arbres — c'est une mesure globale et approximative, qui peut surestimer l'importance des variables continues à haute cardinalité. SHAP calcule la contribution marginale exacte de chaque variable sur chaque prédiction individuelle, en s'appuyant sur la théorie des jeux de Shapley. SHAP est donc plus fiable, plus précis, et permet une explication locale (par observation) en plus de l'explication globale.
+Dans les secteurs réglementés, le RGPD (article 22) et l'AI Act européen (2024) imposent un droit à l'explication pour toute décision automatisée impactant un individu. Il faut pouvoir justifier précisément pourquoi un algorithme a refusé un crédit ou diagnostiqué une maladie. SHAP permet de produire cette justification de façon individualisée et auditable, transformant une "boîte noire" en outil transparent.
+
